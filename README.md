@@ -73,34 +73,17 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
 the system keyboard stays closed, and attach on tap:
 
 ```dart
-Builder(
-  builder: (context) => TextField(
-    controller: phone,
-    readOnly: true,
-    showCursor: true,
-    onTap: () => keyboard.attach(
-      phone,
-      inputType: PosKeyboardInputType.number,
-      onChanged: (v) => searchCustomer(v),
-      // Open right under this field (or above it if there is no room).
-      anchor: PosKeyboardController.rectOf(context),
-    ),
+TextField(
+  controller: phone,
+  readOnly: true,
+  showCursor: true,
+  onTap: () => keyboard.attach(
+    phone,
+    inputType: PosKeyboardInputType.number,
+    onChanged: (v) => searchCustomer(v),
   ),
 )
 ```
-
-### Smart placement
-
-When a field is tapped, the keyboard opens directly below it. If there is not
-enough room below, it opens directly above it instead, and it is always kept
-on screen. It also keeps clear of the other fields on screen: in a column of
-fields it opens below (or above, or beside) the whole column, so the next
-field can be tapped without closing or dragging the keyboard.
-`PosKeyboardTextField` does all of this for you; with your own fields, pass
-`anchor` as above, and `avoid: [...]` with the other fields' global rects
-(or register them with `keyboard.registerField`). Once the user drags the keyboard it stays where they
-put it until another field is tapped. Set the gap with
-`PosKeyboardOverlay(fieldGap: 6)`.
 
 `onChanged` matters: a `TextField`'s own `onChanged` does not fire for text
 the keyboard inserts.
@@ -131,7 +114,7 @@ final keyboard = PosKeyboardController(
 );
 
 keyboard.hide();          // close it, e.g. on navigation
-keyboard.resetPosition(); // undo a drag: back next to the field
+keyboard.resetPosition(); // back to bottom centre
 keyboard.isVisible;       // listen with ListenableBuilder
 ```
 

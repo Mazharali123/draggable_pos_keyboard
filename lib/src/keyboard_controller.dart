@@ -75,9 +75,6 @@ class PosKeyboardController extends ChangeNotifier {
   PosShiftState _shift = PosShiftState.off;
   DateTime? _lastShiftTap;
   Offset? _position;
-  Rect? _anchor;
-  List<Rect> _avoid = const [];
-  final Map<Object, Rect? Function()> _fields = {};
   Size _size;
 
   /// Whether the keyboard is on screen.
@@ -104,35 +101,8 @@ class PosKeyboardController extends ChangeNotifier {
   /// Top-left of the keyboard, or null before it is first placed.
   Offset? get position => _position;
 
-  /// Global rect of the field the keyboard was opened for, if known.
-  ///
-  /// While the user has not dragged the keyboard, the overlay opens it right
-  /// below this rect, or right above it when there is no room below.
-  Rect? get anchor => _anchor;
-
-  /// Global rects of the other input fields on screen when the keyboard was
-  /// opened. The overlay tries not to cover them, so the user can tap the
-  /// next field without closing or dragging the keyboard.
-  List<Rect> get avoid => _avoid;
-
-  /// Lets the keyboard know about a field on screen, so it can avoid covering
-  /// it. [rect] returns the field's global rect, or null when it is not
-  /// visible. [PosKeyboardTextField] does this for you.
-  void registerField(Object key, Rect? Function() rect) => _fields[key] = rect;
-
-  /// Undoes [registerField].
-  void unregisterField(Object key) => _fields.remove(key);
-
   /// Size of the letter layouts.
   Size get size => _size;
-
-  /// The global rect of the widget that owns [context], for use as the
-  /// `anchor` of [attach]. Null if it has not been laid out.
-  static Rect? rectOf(BuildContext context) {
-    final box = context.findRenderObject();
-    if (box is! RenderBox || !box.attached || !box.hasSize) return null;
-    return box.localToGlobal(Offset.zero) & box.size;
-  }
 
   /// The key set to show for the current field and toggles.
   PosKeyboardLayout get layout {
@@ -164,21 +134,12 @@ class PosKeyboardController extends ChangeNotifier {
   /// Call this from the field's `onTap`. [onChanged] runs after every edit the
   /// keyboard makes (a `TextField.onChanged` does not fire for programmatic
   /// edits). [onSubmit] runs when the user presses Close.
-  ///
-  /// [anchor] is the field's rect in global coordinates (see [rectOf]). When
-  /// given, the keyboard opens at the field's start, directly above the
-  /// field, or directly below it if there is not enough room above, and any
-  /// earlier drag is forgotten. When it fits on both sides it takes the side
-  /// that covers fewer of the other fields: the ones in [avoid] (global
-  /// rects), or by default every field given to [registerField].
   void attach(
     TextEditingController controller, {
     PosKeyboardInputType inputType = PosKeyboardInputType.text,
     String? fieldName,
     ValueChanged<String>? onChanged,
     VoidCallback? onSubmit,
-    Rect? anchor,
-    List<Rect>? avoid,
   }) {
     final sameField = identical(controller, _target) && _visible;
     _target = controller;
@@ -187,15 +148,6 @@ class PosKeyboardController extends ChangeNotifier {
     _onChanged = onChanged;
     _onSubmit = onSubmit;
     _visible = true;
-    if (anchor != null && (!sameField || anchor != _anchor)) {
-      _anchor = anchor;
-      _position = null;
-      _avoid = avoid ??
-          [
-            for (final rect in _fields.values)
-              if (rect() case final r? when r != anchor && !r.isEmpty) r,
-          ];
-    }
     if (!sameField) {
       _showSymbols = false;
       _shift = PosShiftState.off;
@@ -213,8 +165,6 @@ class PosKeyboardController extends ChangeNotifier {
     _target = null;
     _onChanged = null;
     _onSubmit = null;
-    _anchor = null;
-    _avoid = const [];
     _showSymbols = false;
     _shift = PosShiftState.off;
     notifyListeners();
@@ -346,8 +296,7 @@ class PosKeyboardController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Forgets any drag: the keyboard goes back next to its field, or to the
-  /// bottom centre when it has no field rect.
+  /// Puts the keyboard back at the bottom centre with its starting size.
   void resetPosition() {
     _position = null;
     notifyListeners();

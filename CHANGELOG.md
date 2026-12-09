@@ -1,3 +1,12 @@
+## 0.2.0
+
+- Removed smart placement. The keyboard opens at the bottom centre again, or
+  where the user last dragged it, whichever field is tapped.
+- Breaking: removed `anchor` and `avoid` from `PosKeyboardController.attach`,
+  `PosKeyboardController.rectOf`, `anchor`, `avoid`, `registerField`,
+  `unregisterField`, `PosKeyboardOverlay.placeNear` and
+  `PosKeyboardOverlay.fieldGap`.
+
 ## 0.1.0
 
 - First release: draggable, resizable on-screen keyboard.
@@ -6,11 +15,6 @@
 - Shift, double-tap caps lock, clear, close and space keys.
 - `PosKeyboardTextField` with a switch back to the system keyboard.
 - Light and dark themes, custom labels and custom key rows.
-- Smart placement: the keyboard opens directly below the tapped field, or
-  directly above it when there is no room below, and keeps clear of the other
-  fields on screen (a column of fields stays tappable). `attach` takes
-  `anchor` and `avoid`; `PosKeyboardTextField` passes them for you.
-  `PosKeyboardOverlay.fieldGap` sets the gap.
 
 - The keyboard follows the app's colours: with no `theme`, it builds one
   from `Theme.of(context).colorScheme`, so it matches the app's brand colour

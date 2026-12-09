@@ -9,7 +9,7 @@ import 'keyboard_input_type.dart';
 /// keyboard (so no native keyboard pops up) and tapping it opens the
 /// on-screen keyboard. Set it to false to fall back to the system keyboard,
 /// for example from a user setting.
-class PosKeyboardTextField extends StatefulWidget {
+class PosKeyboardTextField extends StatelessWidget {
   /// Creates a field that types through [keyboard].
   const PosKeyboardTextField({
     super.key,
@@ -81,62 +81,26 @@ class PosKeyboardTextField extends StatefulWidget {
   }
 
   @override
-  State<PosKeyboardTextField> createState() => _PosKeyboardTextFieldState();
-}
-
-class _PosKeyboardTextFieldState extends State<PosKeyboardTextField> {
-  @override
-  void initState() {
-    super.initState();
-    widget.keyboard.registerField(this, _visibleRect);
-  }
-
-  @override
-  void didUpdateWidget(PosKeyboardTextField oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (!identical(oldWidget.keyboard, widget.keyboard)) {
-      oldWidget.keyboard.unregisterField(this);
-      widget.keyboard.registerField(this, _visibleRect);
-    }
-  }
-
-  @override
-  void dispose() {
-    widget.keyboard.unregisterField(this);
-    super.dispose();
-  }
-
-  /// This field's global rect, or null when it is hidden (for example on a
-  /// page behind the current route or dialog) or uses the system keyboard.
-  Rect? _visibleRect() {
-    if (!mounted || !widget.useCustomKeyboard) return null;
-    if (ModalRoute.isCurrentOf(context) == false) return null;
-    return PosKeyboardController.rectOf(context);
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final w = widget;
     return TextField(
-      controller: w.controller,
-      decoration: w.decoration,
-      style: w.style,
-      enabled: w.enabled,
-      textAlign: w.textAlign,
-      obscureText: w.obscureText,
-      readOnly: w.useCustomKeyboard,
+      controller: controller,
+      decoration: decoration,
+      style: style,
+      enabled: enabled,
+      textAlign: textAlign,
+      obscureText: obscureText,
+      readOnly: useCustomKeyboard,
       showCursor: true,
-      keyboardType: w._systemType,
-      onChanged: w.onChanged,
-      onSubmitted: w.onSubmit == null ? null : (_) => w.onSubmit!(),
-      onTap: w.useCustomKeyboard
-          ? () => w.keyboard.attach(
-                w.controller,
-                inputType: w.inputType,
-                fieldName: w.fieldName,
-                onChanged: w.onChanged,
-                onSubmit: w.onSubmit,
-                anchor: PosKeyboardController.rectOf(context),
+      keyboardType: _systemType,
+      onChanged: onChanged,
+      onSubmitted: onSubmit == null ? null : (_) => onSubmit!(),
+      onTap: useCustomKeyboard
+          ? () => keyboard.attach(
+                controller,
+                inputType: inputType,
+                fieldName: fieldName,
+                onChanged: onChanged,
+                onSubmit: onSubmit,
               )
           : null,
     );

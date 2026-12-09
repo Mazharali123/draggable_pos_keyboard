@@ -39,7 +39,6 @@ class PosKeyboardOverlay extends StatelessWidget {
     this.hapticFeedback = true,
     this.clickSound = true,
     this.bottomMargin = 16,
-    this.fieldGap = 6,
   });
 
   /// The keyboard's state.
@@ -76,85 +75,10 @@ class PosKeyboardOverlay extends StatelessWidget {
   /// Gap below the keyboard when it is placed automatically.
   final double bottomMargin;
 
-  /// Gap between the field and the keyboard when it opens next to a field.
-  final double fieldGap;
-
-  /// Where to put a keyboard of [size] inside [area] for a field at [field]
-  /// (all in the same coordinates).
-  ///
-  /// The keyboard's left edge lines up with the field's start (moved left
-  /// only as far as it must to stay inside [area]). It opens directly above
-  /// the field when there is room there, otherwise directly below it. It
-  /// never covers [field] if it can help it. When it fits both above and
-  /// below, it takes the side that covers fewer of the [avoid] rects (other
-  /// fields), and above when that is a tie. Only when it fits on neither
-  /// side does it go beside the field, and failing that to the top or
-  /// bottom of [area]. It is always kept inside [area].
-  static Offset placeNear({
-    required Rect field,
-    required Size size,
-    required Size area,
-    double gap = 6,
-    List<Rect> avoid = const [],
-  }) {
-    final maxLeft = (area.width - size.width).clamp(0.0, double.infinity);
-    final maxTop = (area.height - size.height).clamp(0.0, double.infinity);
-    final startLeft = field.left;
-    final others = [
-      for (final r in avoid)
-        if (r.overlaps(Offset.zero & area) && !r.overlaps(field)) r,
-    ];
-
-    // Candidates with their tier: lower tiers win, whatever they cover.
-    // Within a tier, list order breaks ties.
-    final candidates = <(Offset, double)>[
-      (Offset(startLeft, field.top - gap - size.height), 0),
-      (Offset(startLeft, field.bottom + gap), 0),
-      (Offset(field.right + gap, field.top), 1),
-      (Offset(field.left - gap - size.width, field.top), 1),
-      (Offset(startLeft, 0), 2),
-      (Offset(startLeft, area.height), 2),
-    ];
-
-    Offset? best;
-    List<double>? bestScore;
-    for (final (c, tier) in candidates) {
-      final pos = Offset(c.dx.clamp(0, maxLeft), c.dy.clamp(0, maxTop));
-      final rect = pos & size;
-      final hit = rect.intersect(field);
-      final coversField =
-          hit.width > 0 && hit.height > 0 ? hit.width * hit.height : 0.0;
-      final covered = others.where(rect.overlaps).length.toDouble();
-      final dx = rect.left > field.right
-          ? rect.left - field.right
-          : field.left > rect.right
-              ? field.left - rect.right
-              : 0.0;
-      final dy = rect.top > field.bottom
-          ? rect.top - field.bottom
-          : field.top > rect.bottom
-              ? field.top - rect.bottom
-              : 0.0;
-      final score = [coversField, tier, covered, dx + dy];
-      if (bestScore == null || _less(score, bestScore)) {
-        best = pos;
-        bestScore = score;
-      }
-    }
-    return best!;
-  }
-
-  static bool _less(List<double> a, List<double> b) {
-    for (var i = 0; i < a.length; i++) {
-      if ((a[i] - b[i]).abs() > 0.5) return a[i] < b[i];
-    }
-    return false;
-  }
-
   @override
   Widget build(BuildContext context) {
     final theme = this.theme ?? PosKeyboardTheme.of(context);
-    return LayoutBuilder(builder: (overlayContext, bounds) {
+    return LayoutBuilder(builder: (context, bounds) {
       final area = bounds.biggest;
       return Stack(
         fit: StackFit.expand,
@@ -171,7 +95,6 @@ class PosKeyboardOverlay extends StatelessWidget {
                 controller.effectiveSize.height.clamp(0, area.height),
               );
               final wanted = controller.position ??
-                  _nearField(overlayContext, size, area) ??
                   Offset(
                     (area.width - size.width) / 2,
                     area.height - size.height - bottomMargin,
@@ -252,20 +175,6 @@ class PosKeyboardOverlay extends StatelessWidget {
         ],
       );
     });
-  }
-
-  Offset? _nearField(BuildContext context, Size size, Size area) {
-    final anchor = controller.anchor;
-    final box = context.findRenderObject();
-    if (anchor == null || box is! RenderBox || !box.attached) return null;
-    Rect local(Rect r) => box.globalToLocal(r.topLeft) & r.size;
-    return placeNear(
-      field: local(anchor),
-      size: size,
-      area: area,
-      gap: fieldGap,
-      avoid: [for (final r in controller.avoid) local(r)],
-    );
   }
 }
 
