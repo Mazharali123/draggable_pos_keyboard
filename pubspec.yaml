@@ -1,0 +1,30 @@
+name: draggable_pos_keyboard
+description: >-
+  A draggable, resizable on-screen keyboard for Flutter POS and kiosk apps.
+  Text, email, password, symbols, numeric, decimal and cash-register style
+  amount layouts, with caps lock, themes and no native keyboard needed.
+version: 0.1.0
+homepage: https://github.com/Mazharali123/draggable_pos_keyboard
+repository: https://github.com/Mazharali123/draggable_pos_keyboard
+issue_tracker: https://github.com/Mazharali123/draggable_pos_keyboard/issues
+topics:
+  - keyboard
+  - virtual-keyboard
+  - pos
+  - kiosk
+  - widget
+
+environment:
+  sdk: ^3.4.0
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:

@@ -1,0 +1,22 @@
+name: draggable_pos_keyboard_example
+description: Example app for draggable_pos_keyboard.
+publish_to: none
+version: 1.0.0
+
+environment:
+  sdk: ^3.4.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  draggable_pos_keyboard:
+    path: ../
+  audioplayers: ^6.7.1
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/click.wav
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
